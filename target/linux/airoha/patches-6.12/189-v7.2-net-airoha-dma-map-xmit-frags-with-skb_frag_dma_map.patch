@@ -134,9 +134,9 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 +
 +		e->dma_type = AIROHA_DMA_MAP_PAGE;
  	}
- 	q->queued += i;
  
-@@ -2313,11 +2331,8 @@ static netdev_tx_t airoha_dev_xmit(struc
+ 	q->queued += i;
+@@ -2314,11 +2332,8 @@ static netdev_tx_t airoha_dev_xmit(struc
  	return NETDEV_TX_OK;
  
  error_unmap:
