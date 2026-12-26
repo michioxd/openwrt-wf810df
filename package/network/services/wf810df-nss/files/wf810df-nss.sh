@@ -119,6 +119,9 @@ wf810df_nss_start() {
 		wf810df_nss_log 'LAN NSS integration failed; no ECM; reboot required'
 		return 1
 	}
+	# Register WAN VLANs and PPPoE sessions before netifd brings up WAN.
+	modprobe qca-nss-vlan || wf810df_nss_log 'WAN VLAN NSS manager failed to load'
+	modprobe qca-nss-pppoe || wf810df_nss_log 'PPPoE NSS manager failed to load; using host PPPoE'
 	/etc/init.d/qca-nss-ecm start || {
 		wf810df_nss_log 'ECM startup failed; reboot required'
 		return 1

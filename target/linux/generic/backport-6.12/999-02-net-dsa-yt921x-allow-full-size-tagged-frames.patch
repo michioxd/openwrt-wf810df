@@ -1,0 +1,21 @@
+Subject: [PATCH] net: dsa: yt921x: allow full-size VLAN-tagged frames
+
+The frame length limit on user ports accounts for the Ethernet header
+and FCS but not the VLAN tag. This drops 1500-byte packets on tagged
+bridge VLANs even though the port advertises MTU 1500.
+
+Allow a single VLAN header on user ports, independently of bridge VLAN
+filtering state. Keep the existing CPU port allowance for the switch
+header; it already covers an 802.1Q header in 802.1Q tagger mode.
+
+--- a/drivers/net/dsa/yt921x_qos_tc.c
++++ b/drivers/net/dsa/yt921x_qos_tc.c
+@@ -693,6 +693,8 @@ yt921x_dsa_port_change_mtu(struct dsa_switch *ds, int port, int new_mtu)
+ 	frame_size = new_mtu + ETH_HLEN + ETH_FCS_LEN;
+ 	if (dsa_port_is_cpu(dp))
+ 		frame_size += YT921X_TAG_LEN;
++	else if (dsa_is_user_port(ds, port))
++		frame_size += VLAN_HLEN;
+ 
+ 	mutex_lock(&priv->reg_lock);
+ 	res = yt921x_reg_update_bits(priv, YT921X_MACn_FRAME(port),

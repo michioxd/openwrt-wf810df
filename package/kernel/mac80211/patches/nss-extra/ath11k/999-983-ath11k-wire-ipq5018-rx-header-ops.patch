@@ -1,0 +1,26 @@
+Subject: [PATCH] wifi: ath11k: wire IPQ5018 RX header operations
+
+With the 512 MB memory profile, the RX descriptor has no packet header
+TLV. NSS multicast/broadcast exceptions then reconstruct the 802.11
+header from MPDU metadata. The reconstruction calls through unpopulated
+hardware ops on IPQ5018 and QCN6122, causing a jump to address zero in
+NAPI context. Host RX header validation has the same omission.
+
+Use the QCN9074 header operations, matching the rest of the IPQ5018 RX
+descriptor accessors. Install all four together so frame control, header
+validation, header reconstruction and IV reconstruction all use the
+same descriptor layout.
+
+--- a/drivers/net/wireless/ath/ath11k/hw.c
++++ b/drivers/net/wireless/ath/ath11k/hw.c
+@@ -1486,6 +1486,10 @@ const struct ath11k_hw_ops ipq5018_ops =
+ #ifdef CPTCFG_ATH11K_MEM_PROFILE_512M
+ 	.rx_desc_get_offset = ath11k_hw_qcn9074_rx_desc_get_offset,
+ #endif
++	.rx_desc_get_mpdu_frame_ctl = ath11k_hw_qcn9074_rx_desc_get_mpdu_frame_ctl,
++	.rx_desc_dot11_hdr_fields_valid = ath11k_hw_qcn9074_rx_desc_dot11_hdr_fields_valid,
++	.rx_desc_get_dot11_hdr = ath11k_hw_qcn9074_rx_desc_get_dot11_hdr,
++	.rx_desc_get_crypto_header = ath11k_hw_qcn9074_rx_desc_get_crypto_hdr,
+ };
+ 
+ #define ATH11K_TX_RING_MASK_0 BIT(0)
