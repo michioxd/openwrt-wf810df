@@ -9,8 +9,8 @@ The per-open snapshot is non-atomic and its queue estimate is not the
 number of outstanding TX descriptors. No doorbells, indices, ownership
 or pool limits are changed.
 
-On the AHB QMI-failure removal path, drain debugfs operations before
-powering down, including a snapshot that started before QMI_FAIL was set.
+On the AHB removal path for an unregistered device, drain debugfs
+operations before powering down.
 
 just for debugging, it can be removed later
 
@@ -18,15 +18,15 @@ just for debugging, it can be removed later
 --- a/drivers/net/wireless/ath/ath11k/ahb.c
 +++ b/drivers/net/wireless/ath/ath11k/ahb.c
 @@ -1386,8 +1386,8 @@
- 	struct ath11k_base *ab = platform_get_drvdata(pdev);
+ 	ath11k_ahb_remove_prepare(ab);
  
- 	if (test_bit(ATH11K_FLAG_QMI_FAIL, &ab->dev_flags)) {
+ 	if (!test_bit(ATH11K_FLAG_REGISTERED, &ab->dev_flags)) {
 +		ath11k_debugfs_soc_destroy(ab);
  		ath11k_ahb_power_down(ab, false);
 -		ath11k_debugfs_soc_destroy(ab);
  		ath11k_qmi_deinit_service(ab);
+ 		ath11k_core_pm_notifier_unregister(ab);
  		goto qmi_fail;
- 	}
 --- a/drivers/net/wireless/ath/ath11k/debugfs.c
 +++ b/drivers/net/wireless/ath/ath11k/debugfs.c
 @@ -1721,6 +1721,114 @@

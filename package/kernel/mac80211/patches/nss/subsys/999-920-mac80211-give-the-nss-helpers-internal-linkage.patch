@@ -40,8 +40,8 @@ index ff9937a..e53399b 100644
  			      struct net_device *dev)
  {
  	struct ieee80211_sub_if_data *sdata = IEEE80211_DEV_TO_SUB_IF(dev);
-@@ -4905,7 +4905,7 @@ out_free:
- 	kfree_skb(skb);
+@@ -4945,7 +4945,7 @@
+ 	ieee80211_tx_8023(sdata, skb, sta, false);
  }
  
 -void ieee80211_8023_xmit_ap(struct ieee80211_sub_if_data *sdata,

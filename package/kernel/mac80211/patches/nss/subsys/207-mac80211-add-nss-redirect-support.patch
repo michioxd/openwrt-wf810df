@@ -266,13 +266,14 @@ index cbd4c8e..310b579 100644
  
  	if (likely(!is_multicast_ether_addr(eth->h_dest)))
  		goto normal;
-@@ -4782,6 +4815,9 @@
- 	struct ieee80211_key *key;
- 	struct sta_info *sta;
- 
+@@ -4973,6 +5006,10 @@
+ 		kfree_skb(skb);
+ 		return NETDEV_TX_OK;
+ 	}
++
 +#ifdef CPTCFG_MAC80211_NSS_SUPPORT
 +	ieee80211_xmit_nss_fixup(skb, dev);
 +#endif
- 	if (unlikely(!ieee80211_sdata_running(sdata) || skb->len < ETH_HLEN)) {
- 		kfree_skb(skb);
- 		return NETDEV_TX_OK;
+ 
+ 	if (unlikely(is_multicast_ether_addr(ehdr->h_dest) &&
+ 		     ieee80211_multicast_to_unicast(skb, dev))) {

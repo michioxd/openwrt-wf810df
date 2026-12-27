@@ -38,7 +38,7 @@ index 91f2585..a21ee01 100644
 +	nss_offload = ab->nss.enabled;
  
  	for (i = 0; i < ATH11K_EXT_IRQ_GRP_NUM_MAX; i++) {
- 		struct ath11k_ext_irq_grp *irq_grp = &ab->ext_irq_grp[i];
+ 		u32 num_irq = 0;
 @@ -553,20 +559,20 @@
  			       ath11k_ahb_ext_grp_napi_poll);
  
@@ -142,9 +142,9 @@ index 91f2585..a21ee01 100644
 +	ath11k_nss_teardown(ab);
 +	ab->nss.enabled = false;
 +
+ 	ath11k_hif_irq_disable(ab);
+ 	ath11k_hif_ce_irq_disable(ab);
  	ath11k_thermal_unregister(ab);
- 	ath11k_dp_pdev_free(ab);
- 	ath11k_spectral_deinit(ab);
 @@ -2700,6 +2722,10 @@
  		ath11k_err(ab, "failed to pre init firmware: %d", ret);
  		return ret;

@@ -38,9 +38,9 @@ index 1dd3914..2738f66 100644
  	/* TCL Completion, REO Dest, ERR, Exception and h2rxdma rings are offloaded
  	 * to nss when its enabled, hence don't enable these interrupts
 @@ -554,6 +556,9 @@
- 		irq_grp->napi_ndev = alloc_netdev_dummy(0);
- 		if (!irq_grp->napi_ndev)
- 			return -ENOMEM;
+ 			irq_grp->num_irq = 0;
+ 			goto err_request_irq;
+ 		}
 +
 +		snprintf(irq_grp->napi_ndev->name, sizeof(irq_grp->napi_ndev->name), "%s%d:%d",
 +			 "ath11k_ahb", devidx, i);
@@ -48,14 +48,14 @@ index 1dd3914..2738f66 100644
  		netif_napi_add(irq_grp->napi_ndev, &irq_grp->napi,
  			       ath11k_ahb_ext_grp_napi_poll);
 @@ -619,6 +624,8 @@
- 			}
- 		}
+ 
+ 		irq_grp->num_irq = num_irq;
  	}
 +
 +	devidx++;
  
  	return 0;
- }
+ 
 --- a/drivers/net/wireless/ath/ath11k/pcic.c
 +++ b/drivers/net/wireless/ath/ath11k/pcic.c
 @@ -498,6 +498,7 @@

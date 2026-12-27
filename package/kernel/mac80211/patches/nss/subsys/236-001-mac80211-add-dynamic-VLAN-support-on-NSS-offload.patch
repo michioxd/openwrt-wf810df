@@ -144,23 +144,16 @@ index bcfd832..c4be9b0 100644
  	key->conf.cipher = cipher;
 --- a/net/mac80211/tx.c
 +++ b/net/mac80211/tx.c
-@@ -4725,6 +4725,7 @@
- 				struct ieee80211_key *key, struct sk_buff *skb)
- {
- 	struct ieee80211_tx_info *info;
-+	struct ethhdr *ehdr = (struct ethhdr *)skb->data;
- 	struct ieee80211_local *local = sdata->local;
- 	struct tid_ampdu_tx *tid_tx;
- 	struct sk_buff *seg, *next;
-@@ -4734,6 +4735,11 @@
+@@ -4836,6 +4836,13 @@
+ 	u16 queue;
+ 	u8 tid;
  
++	if (sdata->vif.type == NL80211_IFTYPE_AP_VLAN &&
++	    is_multicast_ether_addr(skb->data) &&
++	    !atomic_read(&sdata->u.vlan.num_mcast_sta)) {
++		kfree_skb(skb);
++		return;
++	}
++
  	queue = ieee80211_select_queue(sdata, sta, skb);
  	skb_set_queue_mapping(skb, queue);
-+
-+	if (is_multicast_ether_addr(ehdr->h_dest) &&
-+	    sdata->vif.type == NL80211_IFTYPE_AP_VLAN &&
-+	    !atomic_read(&sdata->u.vlan.num_mcast_sta))
-+		goto out_free;
- 
- 	if (unlikely(test_bit(SCAN_SW_SCANNING, &local->scanning)) &&
- 	    test_bit(SDATA_STATE_OFFCHANNEL, &sdata->state))

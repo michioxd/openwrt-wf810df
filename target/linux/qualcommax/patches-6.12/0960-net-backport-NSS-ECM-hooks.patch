@@ -1742,13 +1742,22 @@ Original patches signed off by Julius Bairaktaris <julius@bairaktaris.de>.
  #endif
  };
  
-@@ -83,6 +87,9 @@
+@@ -60,7 +64,7 @@
+ static __always_inline unsigned int total_extension_size(void)
+ {
+ 	/* remember to add new extensions below */
+-	BUILD_BUG_ON(NF_CT_EXT_NUM > 10);
++	BUILD_BUG_ON(NF_CT_EXT_NUM > 10 + IS_ENABLED(CONFIG_NF_CONNTRACK_DSCPREMARK_EXT));
+ 
+ 	return sizeof(struct nf_ct_ext) +
+ 	       NF_CT_EXT_TYPE_SIZE(struct nf_conn_help)
+@@ -86,6 +90,9 @@
  #endif
  #if IS_ENABLED(CONFIG_NET_ACT_CT)
- 		+ sizeof(struct nf_conn_act_ct_ext)
+ 		+ NF_CT_EXT_TYPE_SIZE(struct nf_conn_act_ct_ext)
 +#endif
 +#ifdef CONFIG_NF_CONNTRACK_DSCPREMARK_EXT
-+	    + sizeof(struct nf_ct_dscpremark_ext)
++		+ NF_CT_EXT_TYPE_SIZE(struct nf_ct_dscpremark_ext)
  #endif
  	;
  }

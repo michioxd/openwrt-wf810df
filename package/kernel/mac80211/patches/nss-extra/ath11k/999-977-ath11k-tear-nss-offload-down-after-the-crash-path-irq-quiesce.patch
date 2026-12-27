@@ -15,20 +15,18 @@ Signed-off-by: Stanislaw Pal <kuncy7@gmail.com>
 
 --- a/drivers/net/wireless/ath/ath11k/core.c
 +++ b/drivers/net/wireless/ath/ath11k/core.c
-@@ -2397,10 +2397,15 @@
+@@ -2397,12 +2397,11 @@
  
  	mutex_lock(&ab->core_lock);
++	ath11k_hif_irq_disable(ab);
++	ath11k_hif_ce_irq_disable(ab);
  
-+	ath11k_thermal_unregister(ab);
-+	/* Reset already disables these IRQs before the power cycle. */
-+	if (!ab->is_reset) {
-+		ath11k_hif_irq_disable(ab);
-+		ath11k_hif_ce_irq_disable(ab);
-+	}
  	ath11k_nss_teardown(ab);
  	ab->nss.enabled = false;
- 
--	ath11k_thermal_unregister(ab);
+-
+-	ath11k_hif_irq_disable(ab);
+-	ath11k_hif_ce_irq_disable(ab);
+ 	ath11k_thermal_unregister(ab);
  	ath11k_dp_pdev_free(ab);
  	ath11k_spectral_deinit(ab);
  	ath11k_ce_cleanup_pipes(ab);

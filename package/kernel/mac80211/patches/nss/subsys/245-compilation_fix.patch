@@ -34,28 +34,28 @@ Signed-off-by: Gautham Kumar Senthilkumaran <quic_gauthamk@quicinc.com>
  		tid = skb->priority & IEEE80211_QOS_CTL_TAG1D_MASK;
  		hdr->seq_ctrl = ieee80211_tx_next_seq(sta, tid);
  	} else {
-@@ -4828,7 +4829,7 @@
- {
+@@ -4950,7 +4951,7 @@
  	struct ieee80211_sub_if_data *sdata = IEEE80211_DEV_TO_SUB_IF(dev);
  	struct ethhdr *ehdr = (struct ethhdr *)skb->data;
+ 	struct ieee80211_link_data *link;
 -	struct ieee80211_key *key;
 +	struct ieee80211_key *key = NULL;
  	struct sta_info *sta;
-
- #ifdef CPTCFG_MAC80211_NSS_SUPPORT
-@@ -4846,6 +4847,12 @@
+ 
+ 	rcu_read_lock();
+@@ -4964,6 +4965,12 @@
  		goto out;
  	}
-
+ 
 +	if (ieee80211_hw_check(&sdata->local->hw, SUPPORTS_NSS_OFFLOAD)) {
 +		if (unlikely(IS_ERR_OR_NULL(sta) || !sta->uploaded))
 +			sta = NULL;
 +		goto tx_offload;
 +	}
 +
- 	if (unlikely(IS_ERR_OR_NULL(sta) || !sta->uploaded ||
- 	    !test_sta_flag(sta, WLAN_STA_AUTHORIZED) ||
- 	    sdata->control_port_protocol == ehdr->h_proto))
+ 	/*
+ 	 * If STA is invalid, use the multicast offload path when applicable.
+ 	 * In AP mode, drop the frame if there are no associated stations;
 @@ -4859,6 +4866,7 @@
  		    key->conf.cipher == WLAN_CIPHER_SUITE_TKIP))
  		goto skip_offload;

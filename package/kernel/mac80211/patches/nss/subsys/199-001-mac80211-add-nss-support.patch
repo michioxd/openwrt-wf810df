@@ -368,12 +368,11 @@ index ffb40bc..2f6df3e 100644
  		ac = skb_get_queue_mapping(skb);
  		tx->sta->deflink.tx_stats.bytes[ac] += skb->len;
  	}
-@@ -2917,7 +2929,9 @@
+@@ -3020,6 +3032,8 @@
  
  	if (unlikely(!multicast &&
- 		     (sk_requests_wifi_status(skb->sk) ||
--		      ctrl_flags & IEEE80211_TX_CTL_REQ_TX_STATUS)))
-+		     ctrl_flags & IEEE80211_TX_CTL_REQ_TX_STATUS) &&
+-		     (sk_requests_wifi_status(skb->sk) || cookie)))
++		     (sk_requests_wifi_status(skb->sk) || cookie) &&
 +		     !(ieee80211_hw_check(&local->hw, SUPPORTS_NSS_OFFLOAD) &&
 +		       ieee80211_is_data(fc) && !ieee80211_is_qos_nullfunc(fc))))
  		info_id = ieee80211_store_ack_skb(local, skb, &info_flags,
@@ -389,18 +388,15 @@ index ffb40bc..2f6df3e 100644
  		info->status_data = ieee80211_store_ack_skb(local, skb,
  							    &info->flags, NULL);
  		if (info->status_data)
-@@ -4726,8 +4741,10 @@
- 	}
+@@ -4879,7 +4893,7 @@
  
  	dev_sw_netstats_tx_add(dev, skbs, len);
--	sta->deflink.tx_stats.packets[queue] += skbs;
--	sta->deflink.tx_stats.bytes[queue] += len;
-+	if (sta && !ieee80211_hw_check(&local->hw, SUPPORTS_NSS_OFFLOAD)) {
-+		sta->deflink.tx_stats.packets[queue] += skbs;
-+		sta->deflink.tx_stats.bytes[queue] += len;
-+	}
  
- 	ieee80211_tpt_led_trig_tx(local, len);
+-	if (sta) {
++	if (sta && !ieee80211_hw_check(&local->hw, SUPPORTS_NSS_OFFLOAD)) {
+ 		sta->deflink.tx_stats.packets[queue] += skbs;
+ 		sta->deflink.tx_stats.bytes[queue] += len;
+ 	}
  
 --- a/net/mac80211/util.c
 +++ b/net/mac80211/util.c
